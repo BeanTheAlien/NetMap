@@ -465,6 +465,8 @@ class Net {
      * Uses the syntax `${baseURL}${url}`.
      * 
      * Returns the response's JSON.
+     * 
+     * JSON Guard added in v2.2.1.
      * @param url The URL to request.
      */
     json(url: Url): Promise<any>;
@@ -474,6 +476,8 @@ class Net {
      * Uses the syntax `${baseURL}${url}`.
      * 
      * Returns the response's JSON.
+     * 
+     * JSON Guard added in v2.2.1.
      * @param url The URL to request.
      * @param headers The headers to include.
      */
@@ -484,6 +488,8 @@ class Net {
      * Uses the syntax `${baseURL}${url}`.
      * 
      * Returns the response's JSON.
+     * 
+     * JSON Guard added in v2.2.1.
      * @param url The URL to request.
      * @param method The method to use (GET/POST).
      */
@@ -494,13 +500,16 @@ class Net {
      * Uses the syntax `${baseURL}${url}`.
      * 
      * Returns the response's JSON.
+     * 
+     * JSON Guard added in v2.2.1.
      * @param url The URL to request.
      * @param headers The headers to include.
      * @param method The method to use (GET/POST).
      */
     json(url: Url, headers: RequestInit, method: InformalMethod): Promise<any>;
     async json(url: Url, arg1?: InformalMethod | RequestInit, arg2?: InformalMethod | RequestInit): Promise<any> {
-        return (await this.__send(url, arg1, arg2)).json();
+        const text = await this.text(url, arg1 as any, arg2 as any);
+        if(text.length) return JSON.parse(text);
     }
     /**
      * Sends a POST request to the URL provided.

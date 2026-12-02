@@ -154,3 +154,5 @@ console.log(user.success); // sample output: true
 - TODO: investigate potential bug in `AdvancedNetMap` that causes route URL to match to any string and not a key
 ## v2.2.0
 - Fix match route to any string.
+## v2.2.1
+- Guard against unexpected termination of JSON for `.json()` calls.
