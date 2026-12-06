@@ -1,7 +1,8 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 type AnyMap = { [x: string]: any };
-type FormalMethod = "GET" | "POST" | "PUT" | "DELETE";
-type InformalMethod = "get" | "post" | "put" | "delete" | FormalMethod;
+type FormalMethod = "GET" | "POST" | "PUT" | "DELETE" | "HEAD" |
+    "PATCH" | "OPTIONS" | "CONNECT" | "TRACE" | "QUERY";
+type InformalMethod = Lowercase<FormalMethod> | FormalMethod;
 
 interface NativeDTMap {
     text: string;
@@ -212,6 +213,44 @@ type ResolveRoutes<T extends object> =
 type Url = string | URL;
 type Headers = RequestInit | AnyMap;
 
+type FetchResolution = "raw" | "text" | "json" | "buf" | "bytes" | "form" | "blob";
+type FetchResult<T> = {
+    raw: Response;
+    text: string;
+    json: T;
+    buf: ArrayBuffer;
+    bytes: Uint8Array;
+    form: FormData;
+    blob: Blob;
+};
+interface FetchBuilder<T, U = Url> {
+    __url: U;
+    __method: FormalMethod;
+    __header: RequestInit;
+    __resolve: FetchResolution;
+    url(url: U): this;
+    method(method: InformalMethod): this;
+    header(header: RequestInit): this;
+    get(): this;
+    post(): this;
+    put(): this;
+    del(): this;
+    head(): this;
+    patch(): this;
+    opt(): this;
+    con(): this;
+    trace(): this;
+    query(): this;
+    raw(): this;
+    text(): this;
+    json(): this;
+    buf(): this;
+    bytes(): this;
+    form(): this;
+    blob(): this;
+    send(): Promise<FetchResult<T>[this["__resolve"]]>;
+}
+
 /**
  * Source for requests through the Fetch API.
  * 
@@ -397,6 +436,114 @@ class Net {
     del(url: Url, headers: RequestInit): Promise<Response>;
     del(url: Url, headers?: RequestInit) {
         return fetch(this.formURL(url.toString()), this.formHeaders("DELETE", headers));
+    }
+    /**
+     * Sends a HEAD request to the URL provided.
+     * 
+     * Uses the syntax `${baseURL}${url}`.
+     * @param url The URL to request.
+     */
+    head(url: Url): Promise<Response>;
+    /**
+     * Sends a HEAD request to the URL provided.
+     * 
+     * Uses the syntax `${baseURL}${url}`.
+     * @param url The URL to request.
+     * @param headers The headers to include.
+     */
+    head(url: Url, headers: RequestInit): Promise<Response>;
+    head(url: Url, headers?: RequestInit) {
+        return fetch(this.formURL(url.toString()), this.formHeaders("HEAD", headers));
+    }
+    /**
+     * Sends a PATCH request to the URL provided.
+     * 
+     * Uses the syntax `${baseURL}${url}`.
+     * @param url The URL to request.
+     */
+    patch(url: Url): Promise<Response>;
+    /**
+     * Sends a PATCH request to the URL provided.
+     * 
+     * Uses the syntax `${baseURL}${url}`.
+     * @param url The URL to request.
+     * @param headers The headers to include.
+     */
+    patch(url: Url, headers: RequestInit): Promise<Response>;
+    patch(url: Url, headers?: RequestInit) {
+        return fetch(this.formURL(url.toString()), this.formHeaders("PATCH", headers));
+    }
+    /**
+     * Sends a OPTIONS request to the URL provided.
+     * 
+     * Uses the syntax `${baseURL}${url}`.
+     * @param url The URL to request.
+     */
+    opt(url: Url): Promise<Response>;
+    /**
+     * Sends a OPTIONS request to the URL provided.
+     * 
+     * Uses the syntax `${baseURL}${url}`.
+     * @param url The URL to request.
+     * @param headers The headers to include.
+     */
+    opt(url: Url, headers: RequestInit): Promise<Response>;
+    opt(url: Url, headers?: RequestInit) {
+        return fetch(this.formURL(url.toString()), this.formHeaders("OPTIONS", headers));
+    }
+    /**
+     * Sends a CONNECT request to the URL provided.
+     * 
+     * Uses the syntax `${baseURL}${url}`.
+     * @param url The URL to request.
+     */
+    con(url: Url): Promise<Response>;
+    /**
+     * Sends a CONNECT request to the URL provided.
+     * 
+     * Uses the syntax `${baseURL}${url}`.
+     * @param url The URL to request.
+     * @param headers The headers to include.
+     */
+    con(url: Url, headers: RequestInit): Promise<Response>;
+    con(url: Url, headers?: RequestInit) {
+        return fetch(this.formURL(url.toString()), this.formHeaders("CONNECT", headers));
+    }
+    /**
+     * Sends a TRACE request to the URL provided.
+     * 
+     * Uses the syntax `${baseURL}${url}`.
+     * @param url The URL to request.
+     */
+    trace(url: Url): Promise<Response>;
+    /**
+     * Sends a TRACE request to the URL provided.
+     * 
+     * Uses the syntax `${baseURL}${url}`.
+     * @param url The URL to request.
+     * @param headers The headers to include.
+     */
+    trace(url: Url, headers: RequestInit): Promise<Response>;
+    trace(url: Url, headers?: RequestInit) {
+        return fetch(this.formURL(url.toString()), this.formHeaders("TRACE", headers));
+    }
+    /**
+     * Sends a QUERY request to the URL provided.
+     * 
+     * Uses the syntax `${baseURL}${url}`.
+     * @param url The URL to request.
+     */
+    query(url: Url): Promise<Response>;
+    /**
+     * Sends a QUERY request to the URL provided.
+     * 
+     * Uses the syntax `${baseURL}${url}`.
+     * @param url The URL to request.
+     * @param headers The headers to include.
+     */
+    query(url: Url, headers: RequestInit): Promise<Response>;
+    query(url: Url, headers?: RequestInit) {
+        return fetch(this.formURL(url.toString()), this.formHeaders("QUERY", headers));
     }
     __prepare(arg1?: InformalMethod | RequestInit, arg2?: InformalMethod | RequestInit): [InformalMethod, RequestInit] {
         let method: InformalMethod = "POST"; // Default method
@@ -793,6 +940,114 @@ class NetMap<R extends AnyMap> extends Net {
     del<U extends Key<R>>(url: U, headers: RequestInit): Promise<Response>;
     del<U extends Key<R>>(url: U, headers?: RequestInit) {
         return fetch(this.formURL(url.toString()), this.formHeaders("DELETE", headers));
+    }
+    /**
+     * Sends a HEAD request to the URL provided.
+     * 
+     * Uses the syntax `${baseURL}${url}`.
+     * @param url The URL to request.
+     */
+    head<U extends Key<R>>(url: U): Promise<Response>;
+    /**
+     * Sends a HEAD request to the URL provided.
+     * 
+     * Uses the syntax `${baseURL}${url}`.
+     * @param url The URL to request.
+     * @param headers The headers to include.
+     */
+    head<U extends Key<R>>(url: U, headers: RequestInit): Promise<Response>;
+    head<U extends Key<R>>(url: U, headers?: RequestInit) {
+        return fetch(this.formURL(url.toString()), this.formHeaders("HEAD", headers));
+    }
+    /**
+     * Sends a PATCH request to the URL provided.
+     * 
+     * Uses the syntax `${baseURL}${url}`.
+     * @param url The URL to request.
+     */
+    patch<U extends Key<R>>(url: U): Promise<Response>;
+    /**
+     * Sends a PATCH request to the URL provided.
+     * 
+     * Uses the syntax `${baseURL}${url}`.
+     * @param url The URL to request.
+     * @param headers The headers to include.
+     */
+    patch<U extends Key<R>>(url: U, headers: RequestInit): Promise<Response>;
+    patch<U extends Key<R>>(url: U, headers?: RequestInit) {
+        return fetch(this.formURL(url.toString()), this.formHeaders("PATCH", headers));
+    }
+    /**
+     * Sends a OPTIONS request to the URL provided.
+     * 
+     * Uses the syntax `${baseURL}${url}`.
+     * @param url The URL to request.
+     */
+    opt<U extends Key<R>>(url: U): Promise<Response>;
+    /**
+     * Sends a OPTIONS request to the URL provided.
+     * 
+     * Uses the syntax `${baseURL}${url}`.
+     * @param url The URL to request.
+     * @param headers The headers to include.
+     */
+    opt<U extends Key<R>>(url: U, headers: RequestInit): Promise<Response>;
+    opt<U extends Key<R>>(url: U, headers?: RequestInit) {
+        return fetch(this.formURL(url.toString()), this.formHeaders("OPTIONS", headers));
+    }
+    /**
+     * Sends a CONNECT request to the URL provided.
+     * 
+     * Uses the syntax `${baseURL}${url}`.
+     * @param url The URL to request.
+     */
+    con<U extends Key<R>>(url: U): Promise<Response>;
+    /**
+     * Sends a CONNECT request to the URL provided.
+     * 
+     * Uses the syntax `${baseURL}${url}`.
+     * @param url The URL to request.
+     * @param headers The headers to include.
+     */
+    con<U extends Key<R>>(url: U, headers: RequestInit): Promise<Response>;
+    con<U extends Key<R>>(url: U, headers?: RequestInit) {
+        return fetch(this.formURL(url.toString()), this.formHeaders("CONNECT", headers));
+    }
+    /**
+     * Sends a TRACE request to the URL provided.
+     * 
+     * Uses the syntax `${baseURL}${url}`.
+     * @param url The URL to request.
+     */
+    trace<U extends Key<R>>(url: U): Promise<Response>;
+    /**
+     * Sends a TRACE request to the URL provided.
+     * 
+     * Uses the syntax `${baseURL}${url}`.
+     * @param url The URL to request.
+     * @param headers The headers to include.
+     */
+    trace<U extends Key<R>>(url: U, headers: RequestInit): Promise<Response>;
+    trace<U extends Key<R>>(url: U, headers?: RequestInit) {
+        return fetch(this.formURL(url.toString()), this.formHeaders("TRACE", headers));
+    }
+    /**
+     * Sends a QUERY request to the URL provided.
+     * 
+     * Uses the syntax `${baseURL}${url}`.
+     * @param url The URL to request.
+     */
+    query<U extends Key<R>>(url: U): Promise<Response>;
+    /**
+     * Sends a QUERY request to the URL provided.
+     * 
+     * Uses the syntax `${baseURL}${url}`.
+     * @param url The URL to request.
+     * @param headers The headers to include.
+     */
+    query<U extends Key<R>>(url: U, headers: RequestInit): Promise<Response>;
+    query<U extends Key<R>>(url: U, headers?: RequestInit) {
+        return fetch(this.formURL(url.toString()), this.formHeaders("QUERY", headers));
     }
     /**
      * Sends a POST request to the URL provided.

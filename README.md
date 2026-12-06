@@ -156,3 +156,5 @@ console.log(user.success); // sample output: true
 - Fix match route to any string.
 ## v2.2.1
 - Guard against unexpected termination of JSON for `.json()` calls.
+## v2.2.2
+- Add support for HEAD, PATCH, OPTIONS, CONNECT, TRACE, QUERY methods.
