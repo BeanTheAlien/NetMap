@@ -250,6 +250,7 @@ interface FetchBuilder<T, U = Url> {
     blob(): this;
     send(): Promise<FetchResult<T>[this["__resolve"]]>;
 }
+interface NetFetchBuilder extends FetchBuilder<any> {}
 
 /**
  * Source for requests through the Fetch API.
@@ -837,6 +838,98 @@ class Net {
      */
     fork(urlPart: Url) {
         return new Net(this.url + urlPart.toString());
+    }
+    build(): NetFetchBuilder {
+        return {
+            __url: "",
+            __method: "GET",
+            __header: {},
+            __resolve: "raw",
+            url: function(url: Url) {
+                this.__url = url;
+                return this;
+            },
+            method: function(method: InformalMethod) {
+                this.__method = method.toUpperCase() as FormalMethod;
+                return this;
+            },
+            header: function(header: RequestInit) {
+                this.__header = header;
+                return this;
+            },
+            get: function() {
+                return this.method("get");
+            },
+            post: function() {
+                return this.method("post");
+            },
+            put: function() {
+                return this.method("put");
+            },
+            del: function() {
+                return this.method("delete");
+            },
+            head: function() {
+                return this.method("head");
+            },
+            patch: function() {
+                return this.method("patch");
+            },
+            opt: function() {
+                return this.method("options");
+            },
+            con: function() {
+                return this.method("connect");
+            },
+            trace: function() {
+                return this.method("trace");
+            },
+            query: function() {
+                return this.method("query");
+            },
+            raw: function() {
+                this.__resolve = "raw";
+                return this;
+            },
+            text: function() {
+                this.__resolve = "text";
+                return this;
+            },
+            json: function() {
+                this.__resolve = "json";
+                return this;
+            },
+            buf: function() {
+                this.__resolve = "buf";
+                return this;
+            },
+            bytes: function() {
+                this.__resolve = "bytes";
+                return this;
+            },
+            form: function() {
+                this.__resolve = "form";
+                return this;
+            },
+            blob: function() {
+                this.__resolve = "blob";
+                return this;
+            },
+            send: async function() {
+                const f = await fetch(this.__url, {
+                    method: this.__method,
+                    ...this.__header
+                });
+                return this.__resolve == "raw" ? f : await (
+                    this.__resolve == "blob" ? f.blob() :
+                    this.__resolve == "buf" ? f.arrayBuffer() :
+                    this.__resolve == "bytes" ? f.bytes() :
+                    this.__resolve == "form" ? f.formData() :
+                    this.__resolve == "json" ? f.json() :
+                    f.text()
+                );
+            }
+        };
     }
 }
 type Key<T> = Extract<keyof T, string>;
