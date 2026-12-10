@@ -134,6 +134,30 @@ const user = await net.json("signup", { username: 123, email: "myemail@service.c
 // even in JS!
 console.log(user.success); // sample output: true
 ```
+### Example (>=v2.3.0)
+This example demonstrates the usage of `AdvancedNetMap` (v2.3.0 onward).
+```typescript
+import { AdvancedNetMap } from "@beanthealien/net";
+// define routes interface
+interface Routes {
+    hello: { world: string };
+    foo: [{ bar: unknown }, { potato: string }];
+    // new for v2.3.0 onward...
+    // require method!
+    // in 'cool', method must be "POST"
+    // (accepts InformalMethod as 3rd element)
+    cool: [{ now: string, this: string }, { is: string, cool: string }, "POST"];
+}
+const net = new AdvancedNetMap<Routes>();
+const result = await net.json("cool", {
+    body: {
+        now: "wow",
+        this: "i luv netmap"
+    },
+    // error: "GET" cannot be assigned to "POST"
+    method: "GET"
+});
+```
 
 # Changelog
 ## v1.0.1
@@ -158,3 +182,7 @@ console.log(user.success); // sample output: true
 - Guard against unexpected termination of JSON for `.json()` calls.
 ## v2.2.2
 - Add support for HEAD, PATCH, OPTIONS, CONNECT, TRACE, QUERY methods.
+## v2.3.0
+- Add require-method for routes.
+## v2.3.1
+- Change `options.body` detection to check for string before stringification.

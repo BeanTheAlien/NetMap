@@ -96,7 +96,7 @@ type MoreTypesMapDef = {
 type TypeMapDef = SQLTypeMapDef | BasicTypeMapDef | MoreTypesMapDef;
 
 // Each route is either a response schema or a [bodySchema, responseSchema] tuple
-type RouteDef = TypeMapDef | readonly [TypeMapDef, TypeMapDef];
+type RouteDef = TypeMapDef | readonly [TypeMapDef, TypeMapDef] | readonly [TypeMapDef, TypeMapDef, InformalMethod];
 type RoutesSchema = Readonly<Record<string, RouteDef>>;
 
 type Prettify<T> = { [K in keyof T]: T[K] } & {};
@@ -1414,7 +1414,7 @@ type Simple<R> = { [K in keyof R]: R[K] extends any[] ? never : R[K] extends Any
 type Tuple<R> = { [K in keyof R]: R[K] extends [any, AnyMap] ? K : never }[keyof R] & string;
 type Result<R, K extends keyof R> = R[K] extends [any, infer Res] ? Res : R[K];
 type Payload<R, K extends keyof R> = R[K] extends [infer Pay, any] ? Pay : never;
-type JsonOptions<R, K extends keyof R> = R[K] extends [infer Pay, any] ? { body: Pay, headers?: RequestInit, method?: InformalMethod } : { headers?: RequestInit, method?: InformalMethod };
+type JsonOptions<R, K extends keyof R> = R[K] extends [infer Pay, any] ? { body: Pay, headers?: RequestInit, method?: InformalMethod } : R[K] extends [infer Pay, any, infer Method] ? { body: Pay, headers?: RequestInit, method: Method } : { headers?: RequestInit, method?: InformalMethod };
 /**
  * Created as part of the Net API for mapped-out routes which may or may not contain a required body.
  * 
@@ -1467,7 +1467,7 @@ class AdvancedNetMap<const T extends AnyMap | RoutesSchema = AnyMap, R extends A
                     "Content-Type": "application/json",
                     ...(options.headers || {}),
                 },
-                ...(options.body ? { body: JSON.stringify(options.body) } : {})
+                ...(options.body ? { body: typeof options.body == "string" ? options.body : JSON.stringify(options.body) } : {})
             };
             return super.json(url as any, req);
         }
